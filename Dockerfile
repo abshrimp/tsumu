@@ -3,14 +3,14 @@
 #   docker build -t tsumu .
 #   docker run -d --name tsumu -p 3000:3000 -v tsumu-data:/data --env-file .env.local tsumu
 
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS build
+FROM node:26.13.1-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm install --global npm@12.2.1 && npm ci
 COPY . .
 RUN NEXT_OUTPUT=standalone npm run build
 
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+FROM node:26.13.1-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
