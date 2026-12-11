@@ -79,7 +79,7 @@
     "next": {
       "postcss": "^8.5.31"
     },
-    "glob": "^14.0.4"
+    "glob": "^14.0.9"
   },
   "packageManager": "npm@12.2.1",
   "allowScripts": {
