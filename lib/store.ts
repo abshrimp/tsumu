@@ -100,21 +100,24 @@ function loadUi(doc: SiteDoc): Partial<SavedUi> {
     const u = JSON.parse(raw) as Partial<SavedUi>;
     const out: Partial<SavedUi> = {};
     const editingComponentId =
-      u.editingComponentId && doc.components?.[u.editingComponentId] ? u.editingComponentId : null;
+      typeof u.editingComponentId === "string" && doc.components && Object.hasOwn(doc.components, u.editingComponentId) ? u.editingComponentId : null;
     out.editingComponentId = editingComponentId;
     const selectedIds = validSelectedIds(doc, Array.isArray(u.selectedIds) ? u.selectedIds : []);
     const selection = validSelection(doc, u.selection ?? null);
     out.selection = selection ?? selectedIds[selectedIds.length - 1] ?? null;
     out.selectedIds = selection && !selectedIds.includes(selection) ? [selection] : selectedIds;
     if (u.breakpoint && BP_ORDER.includes(u.breakpoint)) out.breakpoint = u.breakpoint;
-    if (typeof u.customWidth === "number") out.customWidth = u.customWidth;
     if (typeof u.zoom === "number" && u.zoom >= 0 && u.zoom <= 3) out.zoom = u.zoom;
+    if (typeof u.customWidth === "number" && Number.isFinite(u.customWidth)) {
+      out.customWidth = Math.max(240, Math.min(3000, Math.round(u.customWidth)));
+      out.breakpoint = breakpointForWidth(out.customWidth);
+    }
     if (u.leftTab && LEFT_TABS.includes(u.leftTab)) out.leftTab = u.leftTab;
     if (u.rightTab === "style" || u.rightTab === "settings") out.rightTab = u.rightTab;
     if (u.scriptEditor && typeof u.scriptEditor === "object") {
       const f = u.scriptEditor.focusNodeId;
       out.scriptEditor = {
-        focusNodeId: f && doc.nodes[f] ? f : null,
+        focusNodeId: typeof f === "string" && Object.hasOwn(doc.nodes, f) ? f : null,
         ...(u.scriptEditor.focusScriptId ? { focusScriptId: u.scriptEditor.focusScriptId } : {}),
       };
     }
@@ -296,11 +299,11 @@ function comparePosition(a: number[], b: number[]): number {
 }
 
 function validSelection(doc: SiteDoc, id: string | null): string | null {
-  return id && (id === BODY_NODE_ID || doc.nodes[id]) ? id : null;
+  return typeof id === "string" && (id === BODY_NODE_ID || Object.hasOwn(doc.nodes, id)) ? id : null;
 }
 
 function validSelectedIds(doc: SiteDoc, ids: string[]): string[] {
-  return ids.filter((id) => id === BODY_NODE_ID || !!doc.nodes[id]);
+  return [...new Set(ids.filter((id) => validSelection(doc, id) !== null))];
 }
 
 /** パネルからの変更を適用する要素（複数選択中で nodeId を含むなら、選択中のすべての要素） */

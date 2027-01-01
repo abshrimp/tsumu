@@ -1504,7 +1504,7 @@ function getRecentColors(): string[] {
   try {
     const raw = window.localStorage.getItem(RECENT_COLORS_KEY);
     const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.filter((c) => typeof c === "string" && c.trim()).slice(0, RECENT_COLORS_MAX) : [];
   } catch {
     return [];
   }

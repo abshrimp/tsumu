@@ -35,7 +35,9 @@ export function isPublicStaticPath(path: string): boolean {
   const segments = normalized.split("/");
   return !segments.some((segment) =>
     segment === "_tsumu" || segment === ".git" || segment === ".env" ||
-    segment.startsWith(".env.") || segment === "doc.json"
+    segment.startsWith(".env.") || segment === "doc.json" ||
+    segment === ".npmrc" || segment === ".dev.vars" || segment.startsWith(".dev.vars.") ||
+    segment === ".netrc" || segment === ".git-credentials"
   );
 }
 
@@ -58,7 +60,7 @@ export async function readStaticZip(raw: ArrayBuffer): Promise<StaticFile[]> {
   if (!entries.length || entries.length > MAX_FILES) throw new PublishPublicError("The site has too many files.");
   if (!entries.some((file) => file.name === "index.html")) throw new PublishPublicError("The exported site has no index.html.");
   const paths = entries.map((file) => file.name);
-  if (paths.some((path) => path === "_worker.js" || path.startsWith("functions/"))) {
+  if (paths.some((path) => /^(?:_worker\.js(?:\/|$)|functions\/)/i.test(path))) {
     throw new PublishPublicError("Pages Functions and custom Workers cannot be deployed as static HTML.");
   }
   try {
