@@ -698,7 +698,7 @@ a {
 
   files["package.json"] = JSON.stringify(
     {
-      name: siteSlug,
+      name: siteSlug.slice(0, 214),
       private: true,
       version: "0.1.0",
       engines: { node: ">=26.12.1", npm: ">=12.2.1" },

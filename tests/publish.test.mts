@@ -3174,6 +3174,9 @@ test("valid static ZIP has only deployable files", async () => {
 test("rejects missing index, private files, path collisions and oversized archives", async () => {
   await assert.rejects(readStaticZip(await zipFor({ "about.html": "x" })), /index.html/);
   await assert.rejects(readStaticZip(await zipFor({ "index.html": "x", "_tsumu/doc.json": "{}" })), /Editable project data/);
+  for (const path of ["assets/.npmrc", ".dev.vars.preview", "_worker.js/index.js"]) {
+    await assert.rejects(readStaticZip(await zipFor({ "index.html": "x", [path]: "x" })), /Editable project data|custom Workers/);
+  }
   await assert.rejects(readStaticZip(await zipFor({ "index.html": "x", "INDEX.HTML": "y" })), /collision/i);
   await assert.rejects(readStaticZip(new ArrayBuffer(0)), /too large/i);
 });

@@ -20,7 +20,9 @@ export { withLocalSiteListLock };
 export function currentSiteId(): string {
   if (typeof window === "undefined") return "";
   const m = /^\/sites\/([^/]+)/.exec(window.location.pathname);
-  const id = m ? decodeURIComponent(m[1]) : "";
+  if (!m) return "";
+  let id: string;
+  try { id = decodeURIComponent(m[1]); } catch { return ""; }
   return isSiteId(id) ? id : "";
 }
 
@@ -97,7 +99,7 @@ export function loadLocalSites({ strict = false }: { strict?: boolean } = {}): S
   try {
     const list = JSON.parse(window.localStorage.getItem(LOCAL_SITES_KEY) ?? "[]") as SiteRecord[];
     if (!Array.isArray(list)) throw new Error("Invalid local site list");
-    const valid = list.filter((s) => s && isSiteId(s.id));
+    const valid = list.filter((s) => s && isSiteId(s.id) && typeof s.name === "string");
     if (strict && valid.length !== list.length) throw new Error("Invalid local site record");
     return valid.filter(s => !isLocalSiteDeleted(s.id));
   } catch (error) {

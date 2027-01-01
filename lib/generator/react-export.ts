@@ -313,7 +313,7 @@ export function buildReactProject(
 
   const slug = doc.siteName.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "my-site";
   files["package.json"] = JSON.stringify({
-    name: slug, private: true, version: "0.1.0", type: "module",
+    name: slug.slice(0, 214), private: true, version: "0.1.0", type: "module",
     scripts: { dev: "vite", build: "tsc --noEmit && vite build", preview: "vite preview" },
     dependencies: { react: "^19.3.1", "react-dom": "^19.3.1" },
     devDependencies: {

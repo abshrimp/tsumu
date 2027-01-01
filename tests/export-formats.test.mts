@@ -1902,6 +1902,14 @@ test("nested HTML exports rewrite real resource URLs without changing scripts, c
   assert.match(html, /<textarea>href="\/textarea\.txt"<\/textarea>/);
 });
 
+test("long site titles stay within npm's package name limit across exports", () => {
+  const doc = { ...fixture(), siteName: "site".repeat(60) };
+  for (const framework of ["nextjs", "react", "vue", "nuxt", "sveltekit"] as const) {
+    const pkg = JSON.parse(generateExportProject(doc, framework).files["package.json"]);
+    assert.equal(pkg.name, doc.siteName.slice(0, 214), framework);
+  }
+});
+
 test("generated Next.js projects include the editor's security overrides for shared build tooling", async () => {
   const { readFile } = await import("node:fs/promises");
   const root = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
