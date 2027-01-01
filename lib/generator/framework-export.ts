@@ -38,7 +38,7 @@ function json(value: unknown): string {
 
 function packageName(doc: SiteDoc): string {
   return doc.siteName.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "website";
+    .replace(/^-+|-+$/g, "").slice(0, 214) || "website";
 }
 
 function commonFiles(doc: SiteDoc, next: GeneratedProject, framework: AdditionalFramework) {
@@ -155,7 +155,7 @@ export function buildAdditionalFramework(
       // Keep generated Nuxt installs reproducible when an upstream package
       // requests an unpublished @babel/parser patch version.
       // Also avoid vulnerable old glob/minimatch transitive dependencies.
-      overrides: { glob: "^14.0.9", minimatch: "^11.0.31", tar: "^8.2.1", "@babel/parser": "7.29.14", "@babel/types": "7.29.14" },
+      overrides: { glob: "^15.0.21", minimatch: "^11.0.33", tar: "^8.2.1", "@babel/parser": "7.29.14", "@babel/types": "7.29.14" },
       devDependencies: ts ? { typescript: "^5.9.3" } : {},
     });
   } else {
