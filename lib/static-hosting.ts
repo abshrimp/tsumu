@@ -1,4 +1,4 @@
-import { blake3 } from "@noble/hashes/blake3";
+import { blake3 } from "@noble/hashes/blake3.js";
 import { bytesToBase64 as asBase64 } from "./base64";
 import { envVar } from "./env";
 import type { PublishTarget } from "./generator";

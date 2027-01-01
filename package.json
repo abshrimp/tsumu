@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@csstools/css-tokenizer": "4.0.3",
-    "@noble/hashes": "1.8.0",
+    "@noble/hashes": "2.4.0",
     "@typescript/typescript6": "6.0.2",
     "acorn": "8.19.2",
     "dompurify": "^3.5.2",
@@ -79,7 +79,7 @@
     "next": {
       "postcss": "^8.5.31"
     },
-    "glob": "^14.0.4"
+    "glob": "^14.0.9"
   },
   "packageManager": "npm@12.2.1",
   "allowScripts": {
