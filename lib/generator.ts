@@ -729,10 +729,7 @@ a {
         wrangler: "^4.152.0",
       },
       // Next.js や OpenNext が固定している間接的な依存も、修正版にする。
-      overrides: {
-        next: { postcss: rootPackage.overrides.next.postcss },
-        glob: rootPackage.overrides.glob,
-      },
+      overrides: rootPackage.overrides,
     },
     null,
     2

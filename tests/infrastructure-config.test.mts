@@ -43,7 +43,7 @@ test("CI checks pull requests without path skips, dependencies, workers and all 
   assert.match(workflow, /shard: \[1, 2, 3, 4\]/);
   assert.match(workflow, /framework: \[nextjs, react, vue, nuxt, sveltekit\]/);
   assert.match(workflow, /node scripts\/run-e2e-shard\.mjs/);
-  const browserImages = workflow.match(/^      image: mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/gm) ?? [];
+  const browserImages = workflow.match(/^      image: \$\{\{ needs\.e2e-build\.outputs\.playwright-image \}\}$/gm) ?? [];
   assert.equal(browserImages.length, 2, "E2E shards and generated-format checks must use preinstalled browser images");
   const shardRunner = read("scripts/run-e2e-shard.mjs");
   assert.doesNotMatch(shardRunner, /\bnpx\b/);
@@ -72,12 +72,15 @@ test("CI runs the browser discovery regression and shares one production build a
   assert.match(shards, /tar -xf e2e-build\.tar/);
   assert.doesNotMatch(shards, /^      - run: npm run build$/m);
 
-  const lock = JSON.parse(read("package-lock.json"));
-  const version = lock.packages["node_modules/@playwright/test"].version as string;
-  const image = "mcr.microsoft.com/playwright:v" + version + "-noble";
+  assert.ok(producer.includes("playwright-image: ${{ steps.playwright-image.outputs.image }}"));
+  assert.ok(producer.includes("require('./node_modules/@playwright/test/package.json').version"));
+  assert.ok(producer.includes("image=mcr.microsoft.com/playwright:v%s-noble"));
+  assert.ok(producer.indexOf("- run: npm ci") < producer.indexOf("id: playwright-image"));
+  const image = "${{ needs.e2e-build.outputs.playwright-image }}";
   for (const name of ["e2e-shard", "generated-formats"]) {
     const source = ciJob(workflow, name);
     assert.ok(source.includes("image: " + image), name + " must use matching browser executables");
+    assert.match(source, /^    needs: e2e-build$/m);
     assert.match(source, /^      options: --user 1001$/m);
     assert.doesNotMatch(source, /playwright install(?: --with-deps)?/, "Image already includes all three engines and system dependencies");
     assert.match(source, /^      - run: npm ci$/m);
