@@ -1907,8 +1907,8 @@ test("generated Next.js projects include the editor's security overrides for sha
   const root = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   const generated = JSON.parse(generateExportProject(fixture(), "nextjs").files["package.json"]);
   assert.ok(root.overrides.glob);
-  assert.equal(generated.overrides.glob, root.overrides.glob);
-  assert.equal(generated.overrides.next.postcss, root.overrides.next.postcss);
+  assert.deepEqual(generated.overrides, root.overrides);
+  assert.ok(generated.overrides.ws);
 });
 
 test("scoped files are selected by local URLs, CSS tokens and JavaScript literals", () => {
